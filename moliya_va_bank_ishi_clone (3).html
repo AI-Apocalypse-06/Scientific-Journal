@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Moliya va Bank Ishi — Replica</title>
+    <meta
+      name="description"
+      content="Replica of MOLIYA VA BANK ISHI journal (single-file HTML/CSS/JS). Responsive, multilingual, with sample articles, archive and PDF links."
+    />
+    <style>
+      /* ====== Reset & base ====== */
+      :root {
+        --accent: #0056b3;
+        --muted: #666;
+        --bg: #f7f9fc;
+        --card: #fff;
+        --glass: rgba(255, 255, 255, 0.7);
+        --maxw: 1200px;
+        --radius: 12px;
+        --shadow: 0 6px 20px rgba(20, 30, 50, 0.08);
+        --mono: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        font-family: var(--mono);
+        margin: 0;
+        background: linear-gradient(180deg, var(--bg) 0%, #fff 100%);
+        color: #111;
+        line-height: 1.45;
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+      }
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+
+      /* ====== Container ====== */
+      .wrap {
+        max-width: var(--maxw);
+        margin: 28px auto;
+        padding: 0 18px;
+      }
+
+      /* ====== Header ====== */
+      header.site-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .logo .shield {
+        width: 54px;
+        height: 54px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--accent), #003d7a);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        box-shadow: var(--shadow);
+      }
+      .brand h1 {
+        font-size: 18px;
+        margin: 0;
+      }
+      .brand p {
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .site-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .lang-switch button {
+        border: 0;
+        background: transparent;
+        padding: 6px 8px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .lang-switch button.active {
+        background: var(--accent);
+        color: white;
+      }
+      .search {
+        display: flex;
+        align-items: center;
+        background: var(--card);
+        padding: 6px;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+      }
+      .search input {
+        border: 0;
+        outline: none;
+        padding: 8px;
+        width: 220px;
+        font-size: 14px;
+      }
+
+      /* ====== Nav ====== */
+      nav.main-nav {
+        margin-top: 18px;
+        background: transparent;
+      }
+      .nav-list {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .nav-list a {
+        padding: 8px 12px;
+        border-radius: 10px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .nav-list a.active {
+        background: var(--glass);
+        color: var(--accent);
+      }
+
+      /* ====== Hero / current issue ====== */
+      .hero {
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        gap: 22px;
+        margin-top: 22px;
+      }
+      .issue-card {
+        background: var(--card);
+        padding: 18px;
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+      }
+      .issue-cover {
+        height: 420px;
+        border-radius: 8px;
+        background: linear-gradient(180deg, #f0f6ff, #fff);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .issue-meta {
+        margin-top: 12px;
+      }
+      .issue-meta h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .issue-meta p {
+        margin: 6px 0 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      /* article list */
+      .articles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 14px;
+      }
+      .card {
+        background: var(--card);
+        padding: 14px;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+      }
+      .card h3 {
+        margin: 0 0 6px 0;
+        font-size: 16px;
+      }
+      .card .meta {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+      .card .actions {
+        margin-top: auto;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 0;
+        background: var(--accent);
+        color: white;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .btn.ghost {
+        background: transparent;
+        color: var(--accent);
+        border: 1px solid rgba(0, 86, 179, 0.12);
+      }
+
+      /* sidebar */
+      aside.sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .side-box {
+        background: var(--card);
+        padding: 12px;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+      }
+      .side-box h4 {
+        margin: 0 0 8px 0;
+      }
+      .issue-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .issue-list a {
+        padding: 8px;
+        border-radius: 8px;
+        background: linear-gradient(180deg, #fff, #fbfdff);
+        font-size: 14px;
+        border: 1px solid rgba(10, 30, 60, 0.04);
+      }
+
+      /* archive */
+      .archive-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 10px;
+      }
+
+      /* footer */
+      footer.site-footer {
+        margin-top: 36px;
+        padding: 20px;
+        background: linear-gradient(0deg, #fff, #f6f9ff);
+        border-radius: 12px;
+      }
+      .footer-grid {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        align-items: flex-start;
+      }
+      .footer-grid div {
+        min-width: 220px;
+      }
+      .small {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      /* responsive */
+      @media (max-width: 980px) {
+        .hero {
+          grid-template-columns: 1fr;
+        }
+        .issue-cover {
+          height: 300px;
+        }
+        .search input {
+          width: 140px;
+        }
+      }
+      @media (max-width: 520px) {
+        .nav-list {
+          gap: 8px;
+        }
+        .brand h1 {
+          font-size: 16px;
+        }
+        .logo .shield {
+          width: 44px;
+          height: 44px;
+        }
+        /* stack logo + title so "Moliya va Bank Ishi" becomes its own column */
+        .brand {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 6px;
+        }
+        .brand > div {
+          text-align: left;
+        }
+        /* stack archive layout */
+        #archive > div {
+          flex-direction: column;
+          width: 100%;
+        }
+        aside.sidebar {
+          flex: auto;
+          width: 100%;
+        }
+        #archive > div > div {
+          width: 100%;
+        }
+        #recent-issues {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+        .archive-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 380px) {
+        .brand {
+          align-items: center;
+          text-align: center;
+        }
+        .brand > div {
+          text-align: center;
+        }
+      }
+
+      /* subtle utilities */
+      .muted {
+        color: var(--muted);
+      }
+      .row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .pill {
+        padding: 6px 8px;
+        border-radius: 999px;
+        background: #eef4ff;
+        color: var(--accent);
+        font-weight: 700;
+      }
+
+      /* modal */
+      .modal {
+        position: fixed;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(10, 15, 25, 0.45);
+        z-index: 60;
+      }
+      .modal.open {
+        display: flex;
+      }
+      .modal .panel {
+        width: min(920px, 96%);
+        background: white;
+        padding: 18px;
+        border-radius: 12px;
+        box-shadow: 0 20px 50px rgba(10, 20, 40, 0.4);
+        max-height: 88vh;
+        overflow: auto;
+      }
+      .modal .panel h2 {
+        margin-top: 0;
+      }
+      @media (max-width: 480px) {
+        /* Keep Recent Issues & Archive in a simple single column */
+        .recent-issues,
+        #recent-issues,
+        .archive-section,
+        .issues-grid,
+        .archive-grid {
+          display: grid !important;
+          grid-template-columns: 1fr !important;
+          overflow: visible !important;
+          gap: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="site-header" role="banner">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <div class="shield">BFA</div>
+          </div>
+          <div>
+            <h1 id="site-title">MOLIYA VA BANK ISHI</h1>
+            <p id="site-tag">
+              Finance &amp; Banking Journal — Banking &amp; Finance Academy of
+              the Republic of Uzbekistan
+            </p>
+          </div>
+        </div>
+
+        <div class="site-actions">
+          <div
+            class="lang-switch"
+            role="navigation"
+            aria-label="language switch"
+          >
+            <button data-lang="uz" class="active">Oʻz</button>
+            <button data-lang="ru">Рус</button>
+            <button data-lang="en">EN</button>
+          </div>
+          <div class="search" role="search" aria-label="search articles">
+            <svg width="18" height="18" viewBox="0 0 24 24">
+              <path
+                fill="var(--muted)"
+                d="M9.5 3a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13m0-2a8.5 8.5 0 1 0 .001 17.001A8.5 8.5 0 0 0 9.5 1zM20.5 20.5L15.4 15.4l1.1-1.1 5.1 5.1z"
+              />
+            </svg>
+            <input
+              id="q"
+              placeholder="Search articles, authors..."
+              aria-label="Search"
+            />
+          </div>
+        </div>
+      </header>
+
+      <nav class="main-nav" role="navigation" aria-label="main navigation">
+        <div class="nav-list">
+          <a href="#" class="active">Home</a>
+          <a href="#current">Current Issue</a>
+          <a href="#archive">Archive</a>
+          <a href="#authors">For Authors</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+        </div>
+      </nav>
+
+      <main>
+        <section class="hero" id="current">
+          <div>
+            <div class="issue-card">
+              <div
+                class="issue-cover"
+                role="img"
+                aria-label="Volume 11 Number 3 2025 cover"
+              >
+                <div style="text-align: center; padding: 16px">
+                  <div style="font-size: 20px">Vol. 11 • No. 3</div>
+                  <div style="font-size: 13px; margin-top: 8px">2025</div>
+                  <div
+                    style="
+                      margin-top: 18px;
+                      font-size: 12px;
+                      color: var(--muted);
+                    "
+                  >
+                    Moliya va Bank Ishi — Current Issue
+                  </div>
+                </div>
+              </div>
+              <div class="issue-meta">
+                <h2 id="issue-title">Volume 11, Number 3 (2025)</h2>
+                <p id="issue-desc">
+                  Selected peer‑reviewed articles on banking, digital finance,
+                  ESG, fintech and financial policy — multilingual (Uzbek,
+                  Russian, English).
+                </p>
+                <p class="muted" style="margin-top: 8px">
+                  ISSN: 2181-XXXX (print) • ISSN: 2601-XXXX (online)
+                </p>
+                <div style="margin-top: 12px" class="row">
+                  <button class="btn" id="download-issue">
+                    Download issue (PDF)
+                  </button>
+                  <button class="btn ghost" id="open-contents">Contents</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top: 12px" class="side-box small">
+              <strong>Editorial</strong>
+              <p class="small muted">
+                Editors: Prof. A. Ergashev, Dr. N. Azizbekova. Peer review
+                policy: double‑blind. Publishing frequency: quarterly.
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <section aria-labelledby="featured-heading">
+              <div
+                class="row"
+                style="
+                  justify-content: space-between;
+                  align-items: center;
+                  margin-bottom: 10px;
+                "
+              >
+                <h2 id="featured-heading">Featured articles</h2>
+                <div class="pill">Open Access</div>
+              </div>
+
+              <div class="articles" id="articles">
+                <!-- article cards will be injected by JS -->
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="archive" style="margin-top: 20px">
+          <div style="display: flex; gap: 16px; align-items: flex-start">
+            <aside class="sidebar" style="flex: 0 0 260px">
+              <div class="side-box">
+                <h4>Recent issues</h4>
+                <div class="issue-list" id="recent-issues">
+                  <!-- recent issues injected by JS -->
+                </div>
+              </div>
+              <div class="side-box">
+                <h4>Search by year</h4>
+                <select
+                  id="year-filter"
+                  aria-label="Filter by year"
+                  style="
+                    width: 100%;
+                    padding: 8px;
+                    border-radius: 8px;
+                    border: 1px solid rgba(10, 30, 60, 0.06);
+                  "
+                >
+                  <option value="all">All years</option>
+                </select>
+              </div>
+            </aside>
+
+            <div style="flex: 1">
+              <div class="side-box">
+                <h4>Archive</h4>
+                <div class="archive-grid" id="archive-grid">
+                  <!-- archive items injected by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="about" style="margin-top: 22px">
+          <div class="side-box">
+            <h3>About the Journal</h3>
+            <p class="small">
+              Moliya va Bank Ishi is the official journal of the Banking &amp;
+              Finance Academy of the Republic of Uzbekistan. It publishes
+              research articles, case studies and reviews in Uzbek, Russian and
+              English. This is a faithful single‑file HTML/CSS/JS replica for
+              demonstration and educational purposes only.
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer" id="contact">
+        <div class="footer-grid">
+          <div>
+            <h4>Banking &amp; Finance Academy (BFA)</h4>
+            <p class="small">70 Academic Ave., Tashkent, Uzbekistan</p>
+            <p class="small">
+              Email: <a href="mailto:editor@bfa.uz">editor@bfa.uz</a> • Phone:
+              +998 71 200 0000
+            </p>
+          </div>
+          <div>
+            <h4>Quick links</h4>
+            <ul class="small" style="padding-left: 12px; margin: 8px 0">
+              <li><a href="#current">Current issue</a></li>
+              <li><a href="#archive">Archive</a></li>
+              <li><a href="#authors">Submission guide</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Follow</h4>
+            <p class="small">Twitter • Facebook • LinkedIn</p>
+          </div>
+        </div>
+        <div
+          style="
+            margin-top: 12px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+          "
+        >
+          © Banking &amp; Finance Academy — Moliya va Bank Ishi. Replica created
+          for demonstration purposes.
+        </div>
+      </footer>
+
+      <!-- modal for article details -->
+      <div class="modal" id="modal">
+        <div
+          class="panel"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-title"
+        >
+          <button
+            style="
+              float: right;
+              border: 0;
+              background: transparent;
+              font-size: 18px;
+              cursor: pointer;
+            "
+            id="modal-close"
+          >
+            ✕
+          </button>
+          <h2 id="modal-title">Article title</h2>
+          <p id="modal-authors" class="muted">Author names</p>
+          <p id="modal-abstract">Abstract</p>
+          <div style="margin-top: 12px" id="modal-files"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* ====== Sample data copied from earlier site summary (used as demo content) ====== */
+      const ARTICLES = [
+        {
+          id: 1,
+          title:
+            "YOSHLAR TADBIRKORLIGI: tushunchasi va moliyalashtirish shakllari",
+          authors: "Umid Valiev",
+          lang: "uz",
+          abstract:
+            "Yoshlar tadbirkorligini rivojlantirishga doir moliyalashtirish instrumentlari va asosiy shakllar tahlili.",
+          pdf: "/assets/valiev_yoshlar_tadbirkorligi.pdf",
+          issue: "11(3) 2025",
+          tags: ["entrepreneurship", "uzbek"],
+        },
+        {
+          id: 2,
+          title:
+            "The role of digital banks in Uzbekistan and their effect on financial services market",
+          authors: "Sherzod Murodov",
+          lang: "en",
+          abstract:
+            "Examines the market effect and competitive dynamics introduced by digital-only banks in Uzbekistan.",
+          pdf: "/assets/murodov_digital_banks.pdf",
+          issue: "11(3) 2025",
+          tags: ["digital", "banking", "en"],
+        },
+        {
+          id: 3,
+          title:
+            "O‘zbekiston: Yashil obligatsiyalar va sukuk bozorini rivojlantirish",
+          authors: "Gulmira Axmadjonova, Sherzod Xannayev",
+          lang: "uz",
+          abstract:
+            "Green bonds and sukuk in Uzbekistan: prospects and institutional prerequisites.",
+          pdf: "/assets/axmadjonova_green_bonds.pdf",
+          issue: "11(3) 2025",
+          tags: ["green", "esg"],
+        },
+        {
+          id: 4,
+          title:
+            "Znachimost' platezhnyh organizatsiy v razvitii platezhnyh system",
+          authors: "Aziz Sadikov",
+          lang: "ru",
+          abstract:
+            "Analiz roli platezhnyh operatorov i infrastrukturnyh igrokov v sovremennyh finansah.",
+          pdf: "/assets/sadikov_payments.pdf",
+          issue: "11(3) 2025",
+          tags: ["payments", "ru"],
+        },
+        {
+          id: 5,
+          title:
+            "Cryptocurrency trends in global finance: challenges and policy",
+          authors: "Aminjon Mardonov",
+          lang: "en",
+          abstract:
+            "Surveys crypto trends in global finance and discusses policy responses relevant to Uzbekistan.",
+          pdf: "/assets/mardonov_crypto.pdf",
+          issue: "11(2) 2025",
+          tags: ["crypto", "policy", "en"],
+        },
+      ];
+
+      const ISSUES = [
+        {
+          id: "11(3) 2025",
+          title: "Volume 11, Number 3 (2025)",
+          file: "/assets/issue_11_3_2025.pdf",
+        },
+        {
+          id: "11(2) 2025",
+          title: "Volume 11, Number 2 (2025)",
+          file: "/assets/issue_11_2_2025.pdf",
+        },
+        {
+          id: "11(1) 2025",
+          title: "Volume 11, Number 1 (2025)",
+          file: "/assets/issue_11_1_2025.pdf",
+        },
+        {
+          id: "10(4) 2024",
+          title: "Volume 10, Number 4 (2024)",
+          file: "/assets/issue_10_4_2024.pdf",
+        },
+      ];
+
+      /* ====== Render functions ====== */
+      const articlesEl = document.getElementById("articles");
+      const recentIssuesEl = document.getElementById("recent-issues");
+      const archiveGrid = document.getElementById("archive-grid");
+      const yearFilter = document.getElementById("year-filter");
+
+      function renderArticles(filterQ = "") {
+        articlesEl.innerHTML = "";
+        const q = filterQ.trim().toLowerCase();
+        const list = ARTICLES.filter((a) => {
+          if (!q) return true;
+          return (a.title + " " + a.authors + " " + (a.tags || []).join(" "))
+            .toLowerCase()
+            .includes(q);
+        });
+        if (list.length === 0) {
+          articlesEl.innerHTML = '<div class="muted">No articles found.</div>';
+          return;
+        }
+        for (const a of list) {
+          const card = document.createElement("article");
+          card.className = "card";
+          card.innerHTML = `
+          <h3>${escapeHtml(a.title)}</h3>
+          <div class="meta">${escapeHtml(
+            a.authors
+          )} • <span class="muted">${escapeHtml(a.issue)}</span></div>
+          <div class="muted" style="margin-bottom:8px">${escapeHtml(
+            a.abstract
+          )}</div>
+          <div class="actions">
+            <button class="btn" data-id="${a.id}" onclick="openModal(${
+            a.id
+          })">Read</button>
+            <a class="btn ghost" href="${
+              a.pdf
+            }" download target="_blank" rel="noopener">PDF</a>
+          </div>
+        `;
+          articlesEl.appendChild(card);
+        }
+      }
+
+      function renderIssues() {
+        recentIssuesEl.innerHTML = "";
+        for (const it of ISSUES.slice(0, 6)) {
+          const a = document.createElement("a");
+          a.href = "#";
+          a.textContent = it.title;
+          a.dataset.file = it.file;
+          a.onclick = (e) => {
+            e.preventDefault();
+            openIssueFile(it.file);
+          };
+          recentIssuesEl.appendChild(a);
+        }
+
+        // populate year filter and archive grid
+        const years = Array.from(
+          new Set(
+            ISSUES.map((i) => /\((\d{4})\)/.exec(i.title)?.[1] || "Unknown")
+          )
+        ).sort((a, b) => b - a);
+        yearFilter.innerHTML =
+          '<option value="all">All years</option>' +
+          years.map((y) => `<option value="${y}">${y}</option>`).join("");
+        archiveGrid.innerHTML = ISSUES.map(
+          (i) =>
+            `<div style="padding:10px;border-radius:10px;border:1px solid rgba(10,30,60,0.04);background:linear-gradient(180deg,#fff,#fbfdff)"><strong>${escapeHtml(
+              i.title
+            )}</strong><div class="small muted" style="margin-top:6px"><a href="${
+              i.file
+            }" target="_blank" rel="noopener">Download PDF</a></div></div>`
+        ).join("");
+      }
+
+      function escapeHtml(s) {
+        return s
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;");
+      }
+
+      function openModal(id) {
+        const A = ARTICLES.find((x) => x.id === id);
+        if (!A) return;
+        document.getElementById("modal-title").textContent = A.title;
+        document.getElementById("modal-authors").textContent =
+          A.authors + " • " + A.issue;
+        document.getElementById("modal-abstract").textContent = A.abstract;
+        const files = document.getElementById("modal-files");
+        files.innerHTML = `<a class=\"btn\" href=\"${A.pdf}\" target=\"_blank\">Download PDF</a>`;
+        document.getElementById("modal").classList.add("open");
+      }
+      document.getElementById("modal-close").onclick = () =>
+        document.getElementById("modal").classList.remove("open");
+      document.getElementById("modal").addEventListener("click", (e) => {
+        if (e.target.id === "modal")
+          document.getElementById("modal").classList.remove("open");
+      });
+
+      function openIssueFile(path) {
+        window.open(path, "_blank", "noopener");
+      }
+
+      // search handler
+      document
+        .getElementById("q")
+        .addEventListener("input", (e) => renderArticles(e.target.value));
+
+      // year filter
+      yearFilter.addEventListener("change", (e) => {
+        const v = e.target.value;
+        if (v === "all") {
+          renderArticles(document.getElementById("q").value);
+          return;
+        }
+        const filtered = ARTICLES.filter((a) => a.issue.includes(v));
+        articlesEl.innerHTML = "";
+        if (filtered.length === 0)
+          articlesEl.innerHTML =
+            '<div class="muted">No articles for that year.</div>';
+        for (const a of filtered) {
+          const card = document.createElement("article");
+          card.className = "card";
+          card.innerHTML = `
+          <h3>${escapeHtml(a.title)}</h3>
+          <div class="meta">${escapeHtml(
+            a.authors
+          )} • <span class="muted">${escapeHtml(a.issue)}</span></div>
+          <div class="muted" style="margin-bottom:8px">${escapeHtml(
+            a.abstract
+          )}</div>
+          <div class="actions">
+            <button class="btn" data-id="${a.id}" onclick="openModal(${
+            a.id
+          })">Read</button>
+            <a class="btn ghost" href="${
+              a.pdf
+            }" download target="_blank" rel="noopener">PDF</a>
+          </div>
+        `;
+          articlesEl.appendChild(card);
+        }
+      });
+
+      // language switch
+      document.querySelectorAll(".lang-switch button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll(".lang-switch button")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const lang = btn.dataset.lang;
+          applyLanguage(lang);
+        });
+      });
+
+      function applyLanguage(lang) {
+        // small demonstration toggle — for a full site you would load translations
+        const strings = {
+          en: {
+            title: "MOLIYA VA BANK ISHI",
+            tag: "Finance & Banking Journal — Banking & Finance Academy of the Republic of Uzbekistan",
+            featured: "Featured articles",
+            openAccess: "Open Access",
+            aboutTitle: "About the Journal",
+          },
+          uz: {
+            title: "MOLIYA VA BANK ISHI",
+            tag: "Moliya va Bank Ishi — Bank va Moliya Akademiyasi",
+            featured: "Tanlangan maqolalar",
+            openAccess: "Ochiq kirish",
+            aboutTitle: "Jurnal haqida",
+          },
+          ru: {
+            title: "MOLIYA VA BANK ISHI",
+            tag: "Журнал по финансам и банковскому делу — Академия банков и финансов",
+            featured: "Избранные статьи",
+            openAccess: "Открытый доступ",
+            aboutTitle: "О журнале",
+          },
+        };
+        const s = strings[lang] || strings.en;
+        document.getElementById("site-title").textContent = s.title;
+        document.getElementById("site-tag").textContent = s.tag;
+        document.getElementById("featured-heading").textContent = s.featured;
+        document.querySelector(".pill").textContent = s.openAccess;
+        document.querySelector("#about h3").textContent = s.aboutTitle;
+      }
+
+      // initial render
+      renderArticles();
+      renderIssues();
+
+      // issue download buttons
+      document
+        .getElementById("download-issue")
+        .addEventListener("click", () => openIssueFile(ISSUES[0].file));
+      document
+        .getElementById("open-contents")
+        .addEventListener("click", () =>
+          document.getElementById("year-filter").focus()
+        );
+
+      // small keyboard accessibility
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape")
+          document.getElementById("modal").classList.remove("open");
+      });
+
+      // make openModal global (for inline onclick in generated HTML)
+      window.openModal = openModal;
+    </script>
+  </body>
+</html>
