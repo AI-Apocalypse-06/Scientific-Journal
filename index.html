@@ -306,44 +306,6 @@
           width: 44px;
           height: 44px;
         }
-        /* stack logo + title so "Moliya va Bank Ishi" becomes its own column */
-        .brand {
-          flex-direction: column;
-          align-items: flex-start;
-          gap: 6px;
-        }
-        .brand > div {
-          text-align: left;
-        }
-        /* stack archive layout */
-        #archive > div {
-          flex-direction: column;
-          width: 100%;
-        }
-        aside.sidebar {
-          flex: auto;
-          width: 100%;
-        }
-        #archive > div > div {
-          width: 100%;
-        }
-        #recent-issues {
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
-        }
-        .archive-grid {
-          grid-template-columns: 1fr;
-        }
-      }
-      @media (max-width: 380px) {
-        .brand {
-          align-items: center;
-          text-align: center;
-        }
-        .brand > div {
-          text-align: center;
-        }
       }
 
       /* subtle utilities */
@@ -388,19 +350,96 @@
       .modal .panel h2 {
         margin-top: 0;
       }
+      /* Responsive Styles */
+      @media (max-width: 1024px) {
+        .header-container {
+          flex-direction: column;
+          gap: 12px;
+        }
+        nav ul {
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+        .articles-grid {
+          grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        }
+      }
+      @media (max-width: 768px) {
+        header {
+          padding: 15px;
+        }
+        .logo {
+          font-size: 20px;
+          text-align: center;
+        }
+        nav ul {
+          flex-direction: column;
+          align-items: center;
+        }
+        #filters {
+          flex-direction: column;
+          gap: 10px;
+        }
+        .issue-card,
+        .article-card {
+          padding: 15px;
+        }
+        .modal-content {
+          width: 90% !important;
+        }
+      }
       @media (max-width: 480px) {
-        /* Keep Recent Issues & Archive in a simple single column */
+        .logo {
+          font-size: 18px;
+          text-align: center;
+          display: block;
+        }
+        nav ul li a {
+          font-size: 14px;
+        }
+        .article-card h3,
+        .issue-card h3 {
+          font-size: 16px;
+        }
+
+        /* NEW: Make Recent Issues & Archive 1 column */
+        .issues-grid,
+        .archive-grid,
+        .articles-grid {
+          grid-template-columns: 1fr !important;
+        }
+
+        /* NEW: Force 'Bank Moliya Ishi' to behave as 1‑column stack */
+        .logo-container,
+        .header-container {
+          flex-direction: column !important;
+          text-align: center !important;
+        }
+      }
+      @media (max-width: 480px) {
+        /* Make Recent Issues & Archive display in a single horizontal line */
         .recent-issues,
-        #recent-issues,
         .archive-section,
         .issues-grid,
         .archive-grid {
-          display: grid !important;
-          grid-template-columns: 1fr !important;
-          overflow: visible !important;
-          gap: 10px;
+          display: flex !important;
+          flex-direction: row !important;
+          overflow-x: auto;
+          gap: 12px;
+          scroll-snap-type: x mandatory;
+          -webkit-overflow-scrolling: touch;
+          padding-bottom: 8px;
+        }
+        .recent-issues > *,
+        .archive-section > *,
+        .issues-grid > *,
+        .archive-grid > * {
+          flex: 0 0 auto;
+          scroll-snap-align: start;
+          min-width: 250px;
         }
       }
+      /* End Responsive Styles */
     </style>
   </head>
   <body>
@@ -480,7 +519,7 @@
                 </div>
               </div>
               <div class="issue-meta">
-                <h2 id="issue-title">Volume 11, Number 3 (2025)</h2>
+                <h2 id="issue-title">Business, finance and accounting</h2>
                 <p id="issue-desc">
                   Selected peer‑reviewed articles on banking, digital finance,
                   ESG, fintech and financial policy — multilingual (Uzbek,
@@ -490,9 +529,6 @@
                   ISSN: 2181-XXXX (print) • ISSN: 2601-XXXX (online)
                 </p>
                 <div style="margin-top: 12px" class="row">
-                  <button class="btn" id="download-issue">
-                    Download issue (PDF)
-                  </button>
                   <button class="btn ghost" id="open-contents">Contents</button>
                 </div>
               </div>
@@ -572,8 +608,7 @@
               Moliya va Bank Ishi is the official journal of the Banking &amp;
               Finance Academy of the Republic of Uzbekistan. It publishes
               research articles, case studies and reviews in Uzbek, Russian and
-              English. This is a faithful single‑file HTML/CSS/JS replica for
-              demonstration and educational purposes only.
+              English.
             </p>
           </div>
         </section>
@@ -610,8 +645,8 @@
             font-size: 13px;
           "
         >
-          © Banking &amp; Finance Academy — Moliya va Bank Ishi. Replica created
-          for demonstration purposes.
+          © Banking &amp; Finance Academy — Moliya va Bank Ishi. for
+          demonstration purposes.
         </div>
       </footer>
 
@@ -638,7 +673,6 @@
           <h2 id="modal-title">Article title</h2>
           <p id="modal-authors" class="muted">Author names</p>
           <p id="modal-abstract">Abstract</p>
-          <div style="margin-top: 12px" id="modal-files"></div>
         </div>
       </div>
     </div>
@@ -765,9 +799,6 @@
             <button class="btn" data-id="${a.id}" onclick="openModal(${
             a.id
           })">Read</button>
-            <a class="btn ghost" href="${
-              a.pdf
-            }" download target="_blank" rel="noopener">PDF</a>
           </div>
         `;
           articlesEl.appendChild(card);
@@ -801,9 +832,7 @@
           (i) =>
             `<div style="padding:10px;border-radius:10px;border:1px solid rgba(10,30,60,0.04);background:linear-gradient(180deg,#fff,#fbfdff)"><strong>${escapeHtml(
               i.title
-            )}</strong><div class="small muted" style="margin-top:6px"><a href="${
-              i.file
-            }" target="_blank" rel="noopener">Download PDF</a></div></div>`
+            )}</strong></div>`
         ).join("");
       }
 
@@ -821,8 +850,6 @@
         document.getElementById("modal-authors").textContent =
           A.authors + " • " + A.issue;
         document.getElementById("modal-abstract").textContent = A.abstract;
-        const files = document.getElementById("modal-files");
-        files.innerHTML = `<a class=\"btn\" href=\"${A.pdf}\" target=\"_blank\">Download PDF</a>`;
         document.getElementById("modal").classList.add("open");
       }
       document.getElementById("modal-close").onclick = () =>
@@ -868,9 +895,6 @@
             <button class="btn" data-id="${a.id}" onclick="openModal(${
             a.id
           })">Read</button>
-            <a class="btn ghost" href="${
-              a.pdf
-            }" download target="_blank" rel="noopener">PDF</a>
           </div>
         `;
           articlesEl.appendChild(card);
@@ -897,6 +921,7 @@
             tag: "Finance & Banking Journal — Banking & Finance Academy of the Republic of Uzbekistan",
             featured: "Featured articles",
             openAccess: "Open Access",
+            issueTitle: "Business, finance and accounting",
             aboutTitle: "About the Journal",
           },
           uz: {
@@ -904,6 +929,7 @@
             tag: "Moliya va Bank Ishi — Bank va Moliya Akademiyasi",
             featured: "Tanlangan maqolalar",
             openAccess: "Ochiq kirish",
+            issueTitle: "Biznes, moliya va buxgalteriya",
             aboutTitle: "Jurnal haqida",
           },
           ru: {
@@ -911,6 +937,7 @@
             tag: "Журнал по финансам и банковскому делу — Академия банков и финансов",
             featured: "Избранные статьи",
             openAccess: "Открытый доступ",
+            issueTitle: "Бизнес, финансы и бухгалтерский учет",
             aboutTitle: "О журнале",
           },
         };
@@ -919,17 +946,18 @@
         document.getElementById("site-tag").textContent = s.tag;
         document.getElementById("featured-heading").textContent = s.featured;
         document.querySelector(".pill").textContent = s.openAccess;
+        document.getElementById("issue-title").textContent = s.issueTitle;
         document.querySelector("#about h3").textContent = s.aboutTitle;
       }
 
       // initial render
       renderArticles();
       renderIssues();
+      const defaultLangButton = document.querySelector(
+        ".lang-switch button.active"
+      );
+      applyLanguage(defaultLangButton?.dataset.lang || "en");
 
-      // issue download buttons
-      document
-        .getElementById("download-issue")
-        .addEventListener("click", () => openIssueFile(ISSUES[0].file));
       document
         .getElementById("open-contents")
         .addEventListener("click", () =>
